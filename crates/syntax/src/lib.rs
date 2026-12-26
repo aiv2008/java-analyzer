@@ -1213,4 +1213,32 @@ class A {
             }
         }
     }
+
+    #[test]
+    fn empty_try_resource_list_reports_error(){
+        for stmt in [
+            "try () {}",
+            "try (    ) {}",
+            "try (/* comment */) {}",
+        ]{
+            let text = format!("class A {{ void f() {{ {stmt} }} int after; }}");
+            let parse = CompilationUnit::parse(&text);
+            assert_eq!(parse.errors.len(), 1, "{text}");
+            assert_eq!(parse.syntax_node().text().to_string(), text);
+        }
+    }
+
+    #[test]
+    fn valid_try_resource_lists_parse_cleanly(){
+          for stmt in [
+              "try (R r = open()) {}",
+              "try (R r = open();) {}",
+              "try (r) {}",
+              "try (R a = open(); R b = open()) {}",
+              "try {} finally {}",
+          ]{
+              let text = format!("class A {{ void f() {{ {stmt} }} int after; }}");
+              check_ok(&text);
+          }
+    }
 }
